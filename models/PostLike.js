@@ -12,6 +12,10 @@ const PostLike = new mongoose.Schema(
       ref: "user",
       required: true,
     },
+    vote: {
+      type: Number,
+      default: 1, // 1 for upvote, -1 for downvote
+    },
   },
   { timestamps: true }
 );

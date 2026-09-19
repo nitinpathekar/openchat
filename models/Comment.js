@@ -32,6 +32,18 @@ const CommentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    score: {
+      type: Number,
+      default: 0,
+    },
+    upvotes: {
+      type: Number,
+      default: 0,
+    },
+    downvotes: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );

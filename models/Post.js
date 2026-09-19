@@ -19,6 +19,28 @@ const PostSchema = new mongoose.Schema(
       required: true,
       maxLength: [8000, "Must be no more than 8000 characters"],
     },
+    community: {
+      type: String,
+      default: "general",
+      trim: true,
+    },
+    flair: {
+      type: String,
+      default: "Discussion",
+      trim: true,
+    },
+    score: {
+      type: Number,
+      default: 0,
+    },
+    upvotes: {
+      type: Number,
+      default: 0,
+    },
+    downvotes: {
+      type: Number,
+      default: 0,
+    },
     likeCount: {
       type: Number,
       default: 0,

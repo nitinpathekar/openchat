@@ -1,43 +1,45 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPost } from "../api";
+import { COMMUNITIES } from "./HomePage";
 
-/*
-  CreatePostPage — form to ask a new question.
-  Accessible only to logged-in users (protected by PrivateRoute in App.js).
-  Validates:
-    - Title: required, 1–80 characters
-    - Content: required, 1–8000 characters
-*/
+const FLAIRS = [
+  "Discussion",
+  "Question",
+  "Project",
+  "Resource",
+  "Exam Prep",
+  "Career",
+];
+
 function CreatePostPage() {
   const navigate = useNavigate();
 
+  const [community, setCommunity] = useState("general");
+  const [flair, setFlair] = useState("Discussion");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // ── Client-side validation ────────────────────────────────────────────────
   const validate = () => {
-    const newErrors = {};
-
+    const errs = {};
     if (!title.trim()) {
-      newErrors.title = "Title is required.";
+      errs.title = "Title is required.";
     } else if (title.trim().length > 80) {
-      newErrors.title = "Title must be at most 80 characters.";
+      errs.title = "Title must be at most 80 characters.";
     }
 
     if (!content.trim()) {
-      newErrors.content = "Content is required.";
+      errs.content = "Content is required.";
     } else if (content.trim().length > 8000) {
-      newErrors.content = "Content must be at most 8000 characters.";
+      errs.content = "Content must be at most 8000 characters.";
     }
-
-    return newErrors;
+    return errs;
   };
 
-  // ── Submit ────────────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError("");
@@ -52,12 +54,18 @@ function CreatePostPage() {
     setSubmitting(true);
 
     try {
-      const res = await createPost(title.trim(), content.trim());
-      // Navigate to the newly created post
+      const res = await createPost({
+        title: title.trim(),
+        content: content.trim(),
+        community: community || "general",
+        flair: flair || "Discussion",
+      });
+
+      // Redirect to the newly created post thread
       navigate(`/posts/${res.data._id}`);
     } catch (err) {
       setServerError(
-        err.response?.data?.error || "Failed to create question. Please try again."
+        err.response?.data?.error || "Failed to create post. Please try again."
       );
     } finally {
       setSubmitting(false);
@@ -65,64 +73,131 @@ function CreatePostPage() {
   };
 
   return (
-    <main id="create-post-page">
-      <h1>Ask a Question</h1>
+    <div className="create-post-container">
+      {/* ── Left / Form Area ── */}
+      <section className="create-post-main">
+        <h1 className="create-post-page-title">Create a Post</h1>
 
-      <form id="create-post-form" onSubmit={handleSubmit} noValidate>
-        {/* Title */}
-        <div className="form-group">
-          <label htmlFor="post-title">
-            Title <span className="required">*</span>
-          </label>
-          <input
-            id="post-title"
-            type="text"
-            placeholder="E.g. How do I sort an array in JavaScript?"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={80}
-          />
-          <small>{title.length}/80 characters</small>
-          {errors.title && (
-            <p className="field-error" role="alert">
-              {errors.title}
-            </p>
-          )}
+        <div className="create-post-card">
+          <form onSubmit={handleSubmit} noValidate>
+            {/* Community Selector */}
+            <div className="community-selector-row">
+              <label htmlFor="community-select" style={{ fontSize: "13px", fontWeight: 600 }}>
+                Choose a community:
+              </label>
+              <select
+                id="community-select"
+                className="community-select-dropdown"
+                value={community}
+                onChange={(e) => setCommunity(e.target.value)}
+              >
+                {COMMUNITIES.filter((c) => c.id !== "all").map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} — {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Flair Selector */}
+            <div style={{ marginBottom: "16px" }}>
+              <span style={{ fontSize: "13px", fontWeight: 600, display: "block", marginBottom: "6px" }}>
+                Select a flair / tag:
+              </span>
+              <div className="flair-selector-group">
+                {FLAIRS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={`flair-select-chip ${flair === f ? "selected" : ""}`}
+                    onClick={() => setFlair(f)}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Title Input */}
+            <div style={{ marginBottom: "16px" }}>
+              <input
+                id="post-title"
+                type="text"
+                className="form-input-styled"
+                placeholder="Title (e.g. How does Dijkstra's algorithm work in Python?)"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={80}
+              />
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "var(--reddit-meta)" }}>
+                <span>{errors.title && <span className="field-error-msg">{errors.title}</span>}</span>
+                <span>{title.length}/80</span>
+              </div>
+            </div>
+
+            {/* Content Textarea */}
+            <div style={{ marginBottom: "16px" }}>
+              <textarea
+                id="post-content"
+                className="form-textarea-styled"
+                placeholder="Text (Describe your question, project, or topic in detail...)"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={9}
+                maxLength={8000}
+              />
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "var(--reddit-meta)" }}>
+                <span>{errors.content && <span className="field-error-msg">{errors.content}</span>}</span>
+                <span>{content.length}/8000</span>
+              </div>
+            </div>
+
+            {/* Server Error */}
+            {serverError && (
+              <p className="field-error-msg" style={{ marginBottom: "14px" }}>
+                {serverError}
+              </p>
+            )}
+
+            {/* Submit Bar */}
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <button
+                type="button"
+                className="btn-create-nav"
+                onClick={() => navigate(-1)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn-comment-submit"
+                disabled={submitting}
+              >
+                {submitting ? "Posting..." : "Post"}
+              </button>
+            </div>
+          </form>
         </div>
+      </section>
 
-        {/* Content */}
-        <div className="form-group">
-          <label htmlFor="post-content">
-            Details <span className="required">*</span>
-          </label>
-          <textarea
-            id="post-content"
-            placeholder="Describe your question in detail..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={10}
-            maxLength={8000}
-          />
-          <small>{content.length}/8000 characters</small>
-          {errors.content && (
-            <p className="field-error" role="alert">
-              {errors.content}
-            </p>
-          )}
+      {/* ── Right / Rules Sidebar ── */}
+      <aside className="reddit-sidebar-column">
+        <div className="sidebar-card">
+          <div className="sidebar-card-header">
+            <span>Posting to Student Reddit</span>
+          </div>
+          <div className="sidebar-card-body">
+            <ol className="sidebar-rules-list">
+              <li>Remember the human behind every screen.</li>
+              <li>Be clear and specific in your post title.</li>
+              <li>Tag relevant community so classmates can find it.</li>
+              <li>Search before creating duplicate coursework doubts.</li>
+              <li>Check your markdown formatting before posting.</li>
+            </ol>
+          </div>
         </div>
-
-        {/* Server error */}
-        {serverError && (
-          <p id="server-error" role="alert">
-            {serverError}
-          </p>
-        )}
-
-        <button id="create-post-btn" type="submit" disabled={submitting}>
-          {submitting ? "Posting..." : "Post Question"}
-        </button>
-      </form>
-    </main>
+      </aside>
+    </div>
   );
 }
 

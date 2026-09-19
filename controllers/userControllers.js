@@ -119,20 +119,23 @@ const getUser = async (req, res) => {
     }
 
     const posts = await Post.find({ poster: user._id })
-      .populate("poster")
-      .sort("-createdAt");
+      .populate("poster", "-password")
+      .sort("-createdAt")
+      .lean();
 
-    let likeCount = 0;
+    let karma = 0;
 
     posts.forEach((post) => {
-      likeCount += post.likeCount;
+      post.score = typeof post.score === "number" ? post.score : (post.likeCount || 0);
+      karma += post.score;
     });
 
     const data = {
       user,
+      karma,
       posts: {
         count: posts.length,
-        likeCount,
+        likeCount: karma,
         data: posts,
       },
     };

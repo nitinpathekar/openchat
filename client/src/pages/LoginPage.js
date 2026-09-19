@@ -2,12 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { loginUser } from "../api";
+import { FaRedditAlien } from "react-icons/fa";
 
-/*
-  LoginPage — email + password form.
-  On success: stores user in AuthContext and redirects to home.
-  Validates: both fields required, valid email format.
-*/
 function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -18,7 +14,6 @@ function LoginPage() {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // ── Validation ────────────────────────────────────────────────────────────
   const validate = () => {
     const errs = {};
     if (!email.trim()) {
@@ -32,7 +27,6 @@ function LoginPage() {
     return errs;
   };
 
-  // ── Submit ────────────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError("");
@@ -48,11 +42,11 @@ function LoginPage() {
 
     try {
       const res = await loginUser(email.trim(), password);
-      login(res.data); // store in context + localStorage
+      login(res.data);
       navigate("/");
     } catch (err) {
       setServerError(
-        err.response?.data?.error || "Login failed. Please try again."
+        err.response?.data?.error || "Login failed. Check your credentials."
       );
     } finally {
       setSubmitting(false);
@@ -60,60 +54,74 @@ function LoginPage() {
   };
 
   return (
-    <main id="login-page">
-      <h1>Login</h1>
-
-      <form id="login-form" onSubmit={handleSubmit} noValidate>
-        {/* Email */}
-        <div className="form-group">
-          <label htmlFor="login-email">Email</label>
-          <input
-            id="login-email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          {errors.email && (
-            <p className="field-error" role="alert">
-              {errors.email}
-            </p>
-          )}
+    <div style={{ maxWidth: "420px", margin: "40px auto", padding: "0 16px" }}>
+      <div className="create-post-card" style={{ padding: "32px 24px", textAlign: "center" }}>
+        <div
+          className="reddit-logo-icon"
+          style={{ margin: "0 auto 12px", width: "48px", height: "48px", fontSize: "24px" }}
+        >
+          <FaRedditAlien />
         </div>
+        <h1 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "4px" }}>
+          Log in to Student Reddit
+        </h1>
+        <p style={{ fontSize: "12px", color: "var(--reddit-meta)", marginBottom: "24px" }}>
+          By continuing, you agree to our Student Forum Honor Code.
+        </p>
 
-        {/* Password */}
-        <div className="form-group">
-          <label htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            type="password"
-            placeholder="Your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {errors.password && (
-            <p className="field-error" role="alert">
-              {errors.password}
-            </p>
-          )}
-        </div>
+        <form onSubmit={handleSubmit} noValidate style={{ textAlign: "left" }}>
+          {/* Email */}
+          <div style={{ marginBottom: "16px" }}>
+            <label htmlFor="login-email" style={{ fontSize: "13px", fontWeight: 600, display: "block", marginBottom: "4px" }}>
+              Email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              className="form-input-styled"
+              placeholder="you@student.edu"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {errors.email && <p className="field-error-msg">{errors.email}</p>}
+          </div>
 
-        {/* Server error */}
-        {serverError && (
-          <p id="server-error" role="alert">
-            {serverError}
-          </p>
-        )}
+          {/* Password */}
+          <div style={{ marginBottom: "16px" }}>
+            <label htmlFor="login-password" style={{ fontSize: "13px", fontWeight: 600, display: "block", marginBottom: "4px" }}>
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              className="form-input-styled"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {errors.password && <p className="field-error-msg">{errors.password}</p>}
+          </div>
 
-        <button id="login-btn" type="submit" disabled={submitting}>
-          {submitting ? "Logging in..." : "Login"}
-        </button>
-      </form>
+          {serverError && <p className="field-error-msg" style={{ marginBottom: "14px" }}>{serverError}</p>}
 
-      <p>
-        Don't have an account? <Link to="/register">Register here</Link>
-      </p>
-    </main>
+          <button
+            type="submit"
+            className="btn-sidebar-primary"
+            style={{ width: "100%", padding: "10px", fontSize: "15px", marginTop: "12px" }}
+            disabled={submitting}
+          >
+            {submitting ? "Logging in..." : "Log In"}
+          </button>
+        </form>
+
+        <p style={{ marginTop: "24px", fontSize: "13px", color: "var(--reddit-meta)" }}>
+          New to Student Reddit?{" "}
+          <Link to="/register" style={{ color: "var(--reddit-orange)", fontWeight: 700 }}>
+            Sign Up
+          </Link>
+        </p>
+      </div>
+    </div>
   );
 }
 

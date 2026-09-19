@@ -10,6 +10,11 @@ router.get("/:id", optionallyVerifyToken, postControllers.getPost);
 router.patch("/:id", verifyToken, postControllers.updatePost);
 router.delete("/:id", verifyToken, postControllers.deletePost);
 
+// Reddit vote route (supports direction: 1 or -1)
+router.post("/:id/vote", verifyToken, postControllers.votePost);
+router.post("/vote/:id", verifyToken, postControllers.votePost);
+
+// Legacy like / unlike routes for backward compatibility
 router.post("/like/:id", verifyToken, postControllers.likePost);
 router.delete("/like/:id", verifyToken, postControllers.unlikePost);
 router.get(
