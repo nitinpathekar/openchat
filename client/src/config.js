@@ -1,4 +1,6 @@
-// Backend base URL — the proxy in package.json handles it in dev
-const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:4000";
+// Backend base URL — in dev, proxy or localhost:4000; in production, relative URL if same domain or custom API URL
+const BASE_URL =
+  process.env.REACT_APP_API_URL ||
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
 
 export { BASE_URL };
